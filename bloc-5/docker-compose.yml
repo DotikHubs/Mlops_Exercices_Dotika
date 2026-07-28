@@ -1,0 +1,43 @@
+services:
+  api:
+    build: .
+    image: fraud-api:0.2
+    ports:
+      - "8000:8000"
+    depends_on:
+      # service_healthy waits for db's healthcheck below to pass, not just
+      # for the container to start — Postgres can be up long before it
+      # actually accepts connections
+      db:
+        condition: service_healthy
+      mlflow:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dotika
+      POSTGRES_PASSWORD: dotika
+      POSTGRES_DB: transactions
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    # polled every 5s; until pg_isready succeeds db is not "healthy" yet,
+    # and the api's depends_on above keeps it waiting
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dotika"]
+      interval: 5s
+      retries: 5
+
+  mlflow:
+    image: ghcr.io/mlflow/mlflow:v2.22.0
+    command: mlflow server --host 0.0.0.0 --backend-store-uri sqlite:////mlflow/mlflow.db
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflowdata:/mlflow
+
+volumes:
+  pgdata:
+  mlflowdata:

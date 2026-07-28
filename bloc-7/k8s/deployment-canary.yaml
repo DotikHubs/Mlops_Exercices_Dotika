@@ -1,0 +1,94 @@
+# canary: a second, minority Deployment carrying the same app label as the
+# stable one, so the Service load-balances across both — a new model can
+# pass every offline test and still fail on real traffic, so it tastes a
+# slice of it first, at a controllable fraction, before a full rollout
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-api-canary
+  labels:
+    app: fraud-api
+spec:
+  # 1 canary pod against the stable Deployment's 3 = ~25% of traffic —
+  # this replica count is the risk dial
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fraud-api
+      # track distinguishes this Deployment's own pods from the stable
+      # one's — without it, the two Deployments would fight over the
+      # same pods, since both select on app: fraud-api
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: fraud-api
+        track: canary
+    spec:
+      # total budget before Kubernetes gives up and force-kills with
+      # SIGKILL — must stay comfortably above the preStop sleep below
+      terminationGracePeriodSeconds: 30
+      containers:
+        - name: fraud-api
+          image: fraud-api:0.2
+          # forbids fetching from Docker Hub — required here: the image
+          # only exists inside the kind node, put there by `kind load`
+          imagePullPolicy: Never
+          ports:
+            - containerPort: 8000
+          env:
+            - name: MLFLOW_TRACKING_URI
+              valueFrom:
+                # injects a ConfigMap key as an env var — config reaches
+                # the pod without ever being baked into the image
+                configMapKeyRef:
+                  name: fraud-api-config
+                  key: MLFLOW_TRACKING_URI
+          # requests: what's reserved to schedule the pod (250m = a quarter
+          # of a core). limits: the ceiling — past it CPU gets throttled
+          # and memory kills the container
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              cpu: 500m
+              memory: 1Gi
+          lifecycle:
+            preStop:
+              # on shutdown Kubernetes removes the pod from the Service's
+              # endpoints AND sends SIGTERM in parallel — with no delay,
+              # in-flight connections drop; this sleep lets the Service
+              # catch up first (measured: 224 requests lost without it, 0 with)
+              exec:
+                command: ["sh", "-c", "sleep 5"]   # drain before SIGTERM
+          # startupProbe: gives a slow model load the time to finish — 60
+          # tries x 2s = 120s of grace. Until it succeeds, the two probes
+          # below stay paused; without it, liveness would kill the pod
+          # before loading ends, in an endless crash loop
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            failureThreshold: 60
+            periodSeconds: 2
+          # readinessProbe: "can I take traffic?" — failing pulls the pod
+          # from the Service without killing it. Necessary for a seamless
+          # rolling update, but not sufficient on its own: without the
+          # preStop above, the pod can stop accepting connections before
+          # it has actually left the Service's endpoints
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 5
+            failureThreshold: 3
+          # livenessProbe: "am I still alive?" — failing kills and recreates
+          # the pod. Must be paired with startupProbe above, or it kills
+          # the pod mid model-load, in a loop
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            periodSeconds: 10
+            failureThreshold: 3

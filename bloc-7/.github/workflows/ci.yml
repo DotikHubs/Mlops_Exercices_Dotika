@@ -1,0 +1,79 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  lint-test:
+    # every job starts on a fresh, empty GitHub-hosted machine — nothing
+    # from a previous job, and nothing from your laptop, exists here yet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt pytest ruff==0.16.0 httpx   # pinned: an unpinned linter changes rules on its own
+      - run: ruff check src scripts
+      - run: python -m scripts.make_ci_model   # the fixture model the API tests need
+      - run: pytest
+
+  data-validation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install pandas
+      - run: python scripts/validate_data.py data/sample.csv
+
+  model-gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt   # gate.py imports src.train.train
+      - run: python -m scripts.gate
+
+  build-push:
+    runs-on: ubuntu-latest
+    needs: [lint-test, data-validation, model-gate]
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+      # bake the same fixture model into the image: without it the container has
+      # no local fallback and dies at startup whenever the registry is unreachable
+      - run: python -m scripts.make_ci_model
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # OCI image names must be lowercase, github.repository keeps your handle's
+      # case: an account like DotikHubs breaks the build without this step
+      - id: repo
+        run: echo "lc=${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      # amd64 only: the runner and your Linux VM are both amd64, and the build
+      # stays under two minutes. On an Apple Silicon Mac, see the note below.
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          # tag with the commit's fingerprint: every image traces back to
+          # the exact code that produced it, never a mutable ":latest"
+          tags: ghcr.io/${{ steps.repo.outputs.lc }}:${{ github.sha }}

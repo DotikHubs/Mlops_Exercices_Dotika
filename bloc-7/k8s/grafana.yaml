@@ -1,0 +1,138 @@
+# provisions the Prometheus datasource on startup — nothing to click in
+# the UI, it is versioned like the rest of the manifests
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-datasource
+data:
+  ds.yaml: |
+    apiVersion: 1
+    datasources:
+      - name: Prometheus
+        type: prometheus
+        uid: prometheus-ds
+        access: proxy
+        url: http://prometheus:9090
+        isDefault: true
+---
+# tells Grafana where to load dashboard JSON files from on disk — paired
+# with the dashjson volume mount on the Deployment below
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-provider
+data:
+  provider.yaml: |
+    apiVersion: 1
+    providers:
+      - name: fraud
+        orgId: 1
+        type: file
+        disableDeletion: false
+        editable: true
+        options:
+          path: /var/lib/grafana/dashboards
+---
+# the two-storey dashboard: infra panels (request rate, p95 latency) come
+# from the instrumentator; model panels (ALERT/OK verdicts, alert ratio)
+# come from fraud_verdicts_total — infra can stay green while the model
+# goes wild, which is exactly why both storeys are watched, not just one
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-dashboard-json
+data:
+  fraud.json: |
+    {
+      "uid": "fraud-2storey", "title": "Fraud detection - infra & model", "schemaVersion": 39, "version": 1,
+      "time": {"from": "now-15m", "to": "now"}, "refresh": "10s",
+      "panels": [
+        {"id":1,"title":"Infra - request rate (req/s)","type":"timeseries","gridPos":{"h":8,"w":12,"x":0,"y":0},
+         "datasource":{"type":"prometheus","uid":"prometheus-ds"},
+         "targets":[{"refId":"A","expr":"sum(rate(http_requests_total[1m]))"}]},
+        {"id":2,"title":"Infra - p95 latency (s)","type":"timeseries","gridPos":{"h":8,"w":12,"x":12,"y":0},
+         "datasource":{"type":"prometheus","uid":"prometheus-ds"},
+         "targets":[{"refId":"A","expr":"histogram_quantile(0.95, sum(rate(http_request_duration_seconds_bucket[1m])) by (le))"}]},
+        {"id":3,"title":"Model - verdicts served /s (ALERT vs OK)","type":"timeseries","gridPos":{"h":8,"w":12,"x":0,"y":8},
+         "datasource":{"type":"prometheus","uid":"prometheus-ds"},
+         "targets":[{"refId":"A","expr":"sum(rate(fraud_verdicts_total[1m])) by (verdict)","legendFormat":"{{verdict}}"}]},
+        {"id":4,"title":"Model - fraud-alert ratio","type":"stat","gridPos":{"h":8,"w":12,"x":12,"y":8},
+         "datasource":{"type":"prometheus","uid":"prometheus-ds"},
+         "targets":[{"refId":"A","expr":"sum(rate(fraud_verdicts_total{verdict=\"ALERT\"}[1m])) / clamp_min(sum(rate(fraud_verdicts_total[1m])), 0.0001)"}]}
+      ]
+    }
+---
+# fires once the ALERT-verdict rate crosses 0.5/s (see the threshold
+# condition below) — provisioned like the rest, so the alert is code, not
+# a setting an operator could forget to set in the UI
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+data:
+  alerts.yaml: |
+    apiVersion: 1
+    groups:
+      - orgId: 1
+        name: fraud
+        folder: fraud
+        interval: 30s
+        rules:
+          - uid: fraud-alert-rate
+            title: Model fraud-alert rate abnormally high
+            condition: C
+            for: 0s
+            data:
+              - refId: A
+                relativeTimeRange: {from: 120, to: 0}
+                datasourceUid: prometheus-ds
+                model: {refId: A, instant: true, expr: "sum(rate(fraud_verdicts_total{verdict=\"ALERT\"}[1m]))"}
+              - refId: C
+                datasourceUid: __expr__
+                model:
+                  refId: C
+                  type: threshold
+                  expression: A
+                  conditions:
+                    - evaluator: {type: gt, params: [0.5]}
+            labels: {severity: page}
+            annotations: {summary: "The model is flagging fraud far above its baseline - possible attack or drift"}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+spec:
+  replicas: 1
+  selector: {matchLabels: {app: grafana}}
+  template:
+    metadata: {labels: {app: grafana}}
+    spec:
+      containers:
+        - name: grafana
+          image: grafana/grafana:11.1.0
+          # anonymous Admin access, handy for this demo cluster — banned
+          # in production, where a real password and SSO belong instead
+          env:
+            - {name: GF_SECURITY_ADMIN_PASSWORD, value: "admin"}
+            - {name: GF_AUTH_ANONYMOUS_ENABLED, value: "true"}
+            - {name: GF_AUTH_ANONYMOUS_ORG_ROLE, value: "Admin"}
+          ports: [{containerPort: 3000}]
+          volumeMounts:
+            - {name: ds, mountPath: /etc/grafana/provisioning/datasources}
+            - {name: dashprov, mountPath: /etc/grafana/provisioning/dashboards}
+            - {name: dashjson, mountPath: /var/lib/grafana/dashboards}
+            - {name: alerting, mountPath: /etc/grafana/provisioning/alerting}
+      volumes:
+        - {name: ds, configMap: {name: grafana-datasource}}
+        - {name: dashprov, configMap: {name: grafana-dashboard-provider}}
+        - {name: dashjson, configMap: {name: grafana-dashboard-json}}
+        - {name: alerting, configMap: {name: grafana-alerting}}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: grafana
+spec:
+  selector: {app: grafana}
+  ports: [{port: 3000, targetPort: 3000}]

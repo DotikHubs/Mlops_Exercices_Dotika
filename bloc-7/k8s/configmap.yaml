@@ -1,0 +1,17 @@
+# A ConfigMap: config lives here, not baked into the image, so an
+# environment change (a URL, a flag) never forces a rebuild.
+#
+# La valeur ci-dessous n'est pas portable : c'est la passerelle du réseau
+# docker que kind crée pour son cluster, vue DEPUIS UN POD. Ni localhost
+# (c'est le pod), ni host.docker.internal (inconnu du DNS du cluster, macOS
+# compris) : le site le mesure ainsi, à la création du cluster —
+#   docker network inspect kind -f '{{(index .IPAM.Config 0).Gateway}}'
+# — et documente 172.18.0.1 comme la valeur typique. Recalculez-la sur votre
+# machine avant d'appliquer ce manifeste : elle peut différer d'une machine
+# à l'autre.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: fraud-api-config
+data:
+  MLFLOW_TRACKING_URI: "http://172.18.0.1:5000"

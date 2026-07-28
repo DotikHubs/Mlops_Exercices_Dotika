@@ -1,0 +1,22 @@
+# le vrai dataset est fourni avec la formation, jamais versionné
+data/creditcard.csv
+# Le dossier data/ des blocs est exclu EN ENTIER, et c'est délibéré.
+# Les .gitignore des blocs 6 à 8 portent « !data/sample.csv » — fidèlement au
+# site, puisque la CI de l'apprenant a besoin de cet échantillon versionné dans
+# SON dépôt. Ici, cette négation l'emporterait sur une règle par fichier : un
+# git add -A ferait entrer 10,6 Mo dans chacun de ces trois dossiers.
+# Exclure le répertoire empêche git d'y descendre, donc de lire ces négations.
+# Rien n'a à être versionné dans bloc-*/data/ : sample.csv vit à la racine,
+# creditcard.csv est fourni avec la formation, feedback.jsonl est une sortie.
+bloc-*/data/
+bloc-*/models/
+bloc-*/.venv/
+*.pkl
+*.joblib
+__pycache__/
+.venv/
+mlruns/
+reports/
+
+# outillage local, hors du livrable destiné aux étudiants
+.claudeignore

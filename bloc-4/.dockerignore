@@ -1,0 +1,13 @@
+# filters the build context sent to the Docker daemon, before it reads a
+# single line of the Dockerfile — nothing listed here can land in any layer
+data/
+.venv/
+.git/
+.env
+notebooks/
+# ** is not decorative: patterns here are not recursive, a bare
+# __pycache__/ would only match the root one and miss src/'s
+**/__pycache__/
+**/*.pyc
+.pytest_cache/
+mlruns/
