@@ -34,6 +34,40 @@ modèle entraîné par un script rejouable.
 Pas de changement au `.gitignore` ni au `README.md` du projet `fraud-detection`
 à ce stade (voir § 4).
 
+### 1. What this block adds
+
+The first block that actually computes something: exploration in a notebook,
+then a model trained by a script you can rerun.
+
+- `notebooks/01_exploration.ipynb` — the four questions the site asks about
+  the dataset (class imbalance, fraud amounts, at-risk hours, the `V14`/`V17`
+  variables): one code cell per question, preceded by its prompt and
+  followed by an empty markdown cell inviting an answer. The answers are
+  **not** pre-filled: they're the learner's own conclusions, not a model
+  answer.
+- `src/train/train.py` — the rerunnable script, in its final state after the
+  block's three rounds of iteration (feature engineering, cost-driven
+  threshold, SMOTE attempt): `add_features` (`amount_log`, `hour`) is in
+  place, and `train()` is back to the champion (`class_weight="balanced"`)
+  after the SMOTE attempt, dropped at run 4. Three constants at the top of
+  the file — `DATA_PATH`, `MODELS_DIR`, `RANDOM_STATE` — and they are
+  **never** redefined for the rest of the course.
+- `src/train/tune_threshold.py` — sweeps decision thresholds and keeps the
+  one that minimizes business cost (€15 per false alert).
+- `src/train/evaluate.py` — confusion matrix at the chosen threshold,
+  precision-recall curve saved to `reports/pr_curve.png`, and the ten
+  costliest missed frauds.
+- `requirements.txt` — the dependencies installed at the block's step 2
+  (`numpy`, `pandas`, `scikit-learn`, `matplotlib`, `joblib`, `jupyter`). The
+  SMOTE attempt at step 12 installs `imbalanced-learn`, but that attempt is
+  abandoned at step 13: the package therefore doesn't appear here, matching
+  the published code.
+- `docs/runs.md` — the run-tracking table, kept by hand like a future
+  MLflow.
+
+No change to the `.gitignore` or to the `fraud-detection` project's
+`README.md` at this stage (see § 4).
+
 ## 2. Comment le lancer
 
 ```bash
@@ -48,6 +82,21 @@ python -m src.train.tune_threshold
 `setup.sh` crée le venv, installe `requirements.txt`, dépose l'échantillon
 sous le nom `data/creditcard.csv` (voir § 3 pour la raison de ce nom) et lance
 déjà `python -m src.train.train` une première fois.
+
+### 2. How to run it
+
+```bash
+cd ~/Mlops_Exercices_Dotika
+./setup.sh bloc-2
+cd bloc-2 && source .venv/bin/activate
+python -m src.train.train
+python -m src.train.evaluate
+python -m src.train.tune_threshold
+```
+
+`setup.sh` creates the venv, installs `requirements.txt`, drops the sample
+under the name `data/creditcard.csv` (see § 3 for why that name) and already
+runs `python -m src.train.train` once.
 
 ## 3. Ce qu'on doit voir
 
@@ -87,12 +136,60 @@ ni sous WSL2 : un étudiant sur ces plateformes ne les verra jamais, ce n'est
 pas un signe qu'il a raté quelque chose. Rien à corriger, rien à installer :
 on lit la ligne `PR-AUC (test)` et on continue.
 
+### 3. What you should see
+
+The site announces it this way: a training run that completes,
+`models/model.pkl` and `models/scaler.pkl` on disk, a PR-AUC printed out.
+
+| measure                | sample (this repo)     | course (full dataset)   |
+|------------------------|-------------------------|--------------------------|
+| PR-AUC                 | 0.73                    | 0.72                     |
+| optimal threshold (cost) | 0.985                 | 0.991                    |
+
+The sample's test set holds only 7 frauds — the confusion matrix you get
+shows it directly (`TN=3993 FP=0 FN=2 TP=5`, i.e. 2 + 5 = 7 positives),
+against the course's full dataset, which has 492 (the site announces it as
+early as the exploration: 0.17 % fraud). An area under the precision-recall
+curve computed on seven positives isn't a precision measurement, it's an
+order of magnitude: a single rank swap among those seven frauds shifts the
+result by several hundredths. That's why the PR-AUC is rounded to two
+decimal places above (the script itself keeps printing four — that's the
+course's code, left untouched). What matters: the order of magnitude
+matches the course's, not that the decimals look alike — block 2 is exactly
+where the course teaches you to distrust reassuring metrics.
+
+`tune_threshold.py` prints, on the sample: cost at 0.50 = €263, cost at the
+best threshold (0.985) = €53.
+
+On Mac Apple Silicon, nine red lines of `RuntimeWarning`
+(`divide by zero encountered in matmul`, `overflow encountered in matmul`,
+`invalid value encountered in matmul`, pointing at `_linear_loss.py` and
+`extmath.py`) print before the training result, and three more on every call
+to `evaluate.py` or `tune_threshold.py`: this is an artifact of the numpy
+2.1.x wheels on arm64, which go through Accelerate. The result is
+unaffected — the PR-AUC printed right after remains correct, and it's
+reproducible from run to run. They don't appear on Ubuntu or under WSL2: a
+student on those platforms will never see them, which is not a sign they
+missed something. Nothing to fix, nothing to install: read the `PR-AUC
+(test)` line and move on.
+
 ## 4. Le README du projet
 
 Votre projet a lui aussi un `README.md` — écrasé ici par ce mode d'emploi,
 qui a besoin de la place : c'est lui que GitHub affiche à l'ouverture du
 dossier. À ce stade du cours, celui de `fraud-detection` contient encore
 exactement ceci (inchangé depuis le bloc 1) :
+
+```
+# fraud-detection
+```
+
+### 4. The project's README
+
+Your project also has its own `README.md` — overwritten here by this
+walkthrough, which needs the room: it's the one GitHub displays when the
+folder is opened. At this point in the course, `fraud-detection`'s still
+contains exactly this (unchanged since block 1):
 
 ```
 # fraud-detection

@@ -5,6 +5,12 @@
 > dépôt d'exercices. En lançant `train.py` et `tune_threshold.py` sur
 > l'échantillon, vos propres chiffres seront différents ; remplacez cette
 > table par les vôtres.
+>
+> Course figures, measured on the **full dataset** (284,807 rows,
+> `creditcard.csv`) — not on the `data/sample.csv` sample this exercises
+> repository ships. Running `train.py` and `tune_threshold.py` on the
+> sample will give you different numbers of your own; replace this table
+> with yours.
 
 Run 1's cost was measured outside this walkthrough: tune_threshold.py only
 exists from step 11 on, and by then the model already carries amount_log and hour.

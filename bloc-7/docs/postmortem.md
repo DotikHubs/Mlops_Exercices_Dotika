@@ -5,6 +5,15 @@
 > été remplacée, pour ne pas inventer un incident qui n'a pas eu lieu. À
 > chacun de rejouer le drill sur son propre cluster kind et de compléter
 > avec ses propres constats.
+>
+> Template written at block 7's step 21 — not a model answer: the site
+> asks you to open this file and replace each question with your own
+> answer, after actually going through the incident (or the rollback
+> drill from steps 19-20) on a real cluster. This repository didn't set
+> one up: no line below has been filled in, so as not to invent an
+> incident that never happened. It's up to each learner to replay the
+> drill on their own kind cluster and fill it in with their own
+> findings.
 
 # Post-mortem - fraud-api v0.3
 

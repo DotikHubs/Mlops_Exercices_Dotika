@@ -82,6 +82,88 @@ avant que le quatrième construise et publie l'image.
 `httpx` restent hors de ce fichier, comme depuis le bloc 4 — ce sont des
 outils de développement/CI, pas des dépendances servies par l'image.
 
+### 1. What this block adds
+
+Until now, the project's quality depended on whoever pushed bothering to
+check things on their own machine first: nothing stopped a `git push` with
+a screaming lint, a red test, or a degraded model. This block turns those
+manual checks into an automatic gate on GitHub that no one can bypass —
+four jobs, three of which must be green before the fourth builds and
+publishes the image.
+
+- `.github/workflows/ci.yml` — the workflow, four jobs:
+  - `lint-test`: installs `requirements.txt` (block 5's dependency
+    contract) plus the test tools, `ruff check src scripts`, then
+    `python -m scripts.make_ci_model` right before `pytest` — needed
+    because `models/` is **not** versioned and no MLflow server runs on
+    the runner: without this fixture model, block 3's tests would try to
+    load a file that doesn't exist;
+  - `data-validation`: `python scripts/validate_data.py data/sample.csv`;
+  - `model-gate`: `python -m scripts.gate` (installs `requirements.txt`
+    in full — `gate.py` imports `src.train.train`);
+  - `build-push`: only runs if the three previous jobs pass
+    (`needs: [...]`). It also rebuilds the fixture model (same reason:
+    block 4's `Dockerfile` `COPY` expects a `models/` that doesn't exist
+    in the repo), then pushes the image to `ghcr.io`. Two pitfalls from
+    the site worth keeping verbatim: the OCI image name must be lowercase
+    (`${GITHUB_REPOSITORY,,}` — an account like `DotikHubs` breaks the
+    build without this step) and the build stays `amd64`-only (both the
+    runner and the course's Linux VM are `amd64`).
+  - the line that matters, this task's non-negotiable check:
+    ```
+    - run: pip install -r requirements.txt pytest ruff==0.16.0 httpx   # pinned: an unpinned linter changes rules on its own
+    ```
+    `ruff==0.16.0` is pinned, with the course's own comment. An external
+    reference repository outside this course still carries a bare `ruff`
+    line — that is exactly the version this block teaches you not to
+    write: an unpinned linter changes its own rules, on a given day, on
+    code that hasn't moved.
+- `scripts/__init__.py` — declares `scripts/` as a package. Scripts are
+  now invoked as `python -m scripts.xxx`, which puts the block's root
+  folder on `sys.path` (something `python scripts/xxx.py` doesn't do) —
+  that's what lets `make_ci_model.py` and `gate.py` import
+  `src.train.train`.
+- `scripts/make_sample.py` — derives a stratified sample of 20,000 rows
+  from `data/creditcard.csv` (`train_size=20000`, `stratify=df["Class"]`,
+  `random_state=42`) and writes it to `data/sample.csv`, the file CI
+  commits and reads back.
+- `scripts/make_ci_model.py` — rebuilds, from that committed sample, a
+  throwaway scikit-learn Pipeline (`StandardScaler` + `LogisticRegression`)
+  so block 3's API tests have a model to load on the runner.
+- `scripts/validate_data.py` — checks the schema (31 expected columns),
+  the absence of `NaN`, `Amount >= 0`, binary `Class`, and a fraud rate
+  within `[0.05%; 1%]` — three checks that no unit test covered before
+  this block.
+- `scripts/gate.py` — the quality gate: retrains the challenger (the
+  **same** features as production, via block 2's `add_features`) on the
+  sample, with 5-fold cross-validation (not a single split: on a sample
+  at 0.17% fraud, a split isolates a handful of positive cases and PR-AUC
+  stops meaning anything), and blocks if its mean PR-AUC drops more than
+  `EPSILON = 0.02` below the champion recorded in `metrics/baseline.json`.
+  A detail that matters: the comparison is written
+  `not (pr_auc >= baseline - EPSILON)`, not `pr_auc < baseline - EPSILON`
+  — a `NaN` fails every comparison, so `nan < x` would evaluate to `False`
+  and let a broken training run through.
+- `metrics/baseline.json` — the champion to beat. A starting floor value
+  (`0.60`), explicitly documented as such in its own `reason` field — not
+  the threshold calibrated on block 2's full dataset.
+- `docs/model_card.md` — a Markdown page (data, metrics, limitations,
+  intended use, contact) that GitHub renders straight into a formatted
+  page: no tool, no portal, the documentation follows the code in the
+  same commit flow.
+- `.gitignore` — rewritten in full (a single `>`, not `>>`: block 1's old
+  `/data/` line has to go, since git can't re-include a file from an
+  ignored directory): `data/*` then `!data/sample.csv` — everything under
+  `data/` stays ignored except the committed sample. A reservation: this
+  rewrite, taken verbatim from the site, doesn't re-add `mlartifacts/`
+  (added in block 5 for the local MLflow server). No consequence here —
+  no script in this block calls MLflow — but worth watching if this
+  folder ever resumed logging a training run.
+
+`requirements.txt` doesn't change in this block: `pytest`, `ruff==0.16.0`,
+and `httpx` stay out of this file, as they have since block 4 — these are
+development/CI tools, not dependencies served by the image.
+
 ## 2. Comment le lancer
 
 ```bash
@@ -112,6 +194,47 @@ racine** du dépôt, et le `.gitignore` racine exclut ses copies dans les
 dossiers de bloc. Pour rejouer la chaîne telle que la CI l'exécute, il faut
 donc reconstituer l'échantillon localement (jamais commité depuis
 `bloc-6/`) :
+
+```bash
+cp ~/creditcard.csv data/creditcard.csv     # le dataset complet fourni avec la formation
+python scripts/make_sample.py
+ruff check src scripts
+python -m scripts.make_ci_model
+pytest -q
+python -m scripts.validate_data
+python -m scripts.gate
+```
+
+### 2. How to run it
+
+```bash
+cd ~/Mlops_Exercices_Dotika
+./setup.sh bloc-6
+```
+
+As in block 5, `setup.sh`'s last step (`python -m src.train.train`) fails
+if nothing is listening on `http://127.0.0.1:5000` — that's inherited, not
+introduced by this block. Verified on this machine: the port was once
+again held by `ControlCenter` (AirPlay Receiver, macOS), which answers the
+MLflow request with `403` without any real server running — the pitfall
+`bloc-5/README.md` already documents. `setup.sh` still creates the venv
+and installs `requirements.txt` before failing on this last step; the rest
+of the pipeline doesn't depend on it.
+
+```bash
+cd bloc-6 && source .venv/bin/activate
+pip install pytest ruff==0.16.0 httpx
+```
+
+Here's a difference from a real `fraud-detection` repository: on their own
+repo, the learner already has `data/creditcard.csv` (the full dataset,
+never committed but present locally since block 2) and can run
+`python scripts/make_sample.py` directly. In this exercises repository,
+`data/` is empty at this stage — `data/sample.csv` is already versioned
+once, **at the repository root**, and the root `.gitignore` excludes its
+copies inside the block folders. To replay the pipeline the way CI runs
+it, you therefore need to rebuild the sample locally (never committed
+from `bloc-6/`):
 
 ```bash
 cp ~/creditcard.csv data/creditcard.csv     # le dataset complet fourni avec la formation
@@ -200,12 +323,101 @@ Rien n'existe à la racine de ce dépôt d'exercices (`ls .github` y répond
 lire, pas à faire tourner ; la chaîne réelle de l'apprenant tourne sur son
 propre dépôt `fraud-detection`.
 
+### 3. What you should see
+
+Verified on 2026-07-28, on this repository (macOS arm64, Python 3.11, ruff
+0.16.0), `data/sample.csv` regenerated from the real full dataset
+(`~/Downloads/creditcard.csv`, 284,807 rows) — and confirmed **strictly
+identical** to the `data/sample.csv` already versioned at the repository
+root (empty `diff`), which is why it isn't duplicated inside `bloc-6/`:
+
+```
+ruff check src scripts
+```
+```
+All checks passed!
+```
+
+```
+python -m scripts.make_ci_model
+```
+```
+CI fixture model written: 32 features
+```
+Nine lines of `RuntimeWarning` (`divide by zero encountered in matmul`,
+`overflow encountered in matmul`, `invalid value encountered in matmul`,
+`_linear_loss.py`) precede this message. As documented in
+`bloc-2/README.md`: an artifact of the numpy 2.1.x wheels on Apple Silicon
+(Accelerate), with no effect on the result, absent on Ubuntu/WSL2 —
+nothing to fix.
+
+```
+pytest -q
+```
+```
+5 passed, 15 warnings in 1.43s
+```
+
+```
+python -m scripts.validate_data
+```
+```
+data OK: 20000 rows, fraud rate 0.1750%
+```
+
+```
+python -m scripts.gate
+```
+```
+challenger pr_auc=0.7700  baseline=0.6000  epsilon=0.02
+GATE PASSED
+```
+`pr_auc=0.7700` matches exactly the value the site announces for this same
+20,000-row sample ("measured at 0.77"). The gate passes comfortably:
+`metrics/baseline.json` still holds the starting floor value `0.60` as
+written by the course (the `reason` field says so: "replace with your
+first local gate run"), not the threshold calibrated on block 2's full
+dataset — the threshold was **not** raised to `0.77` in this folder, to
+stay faithful to the file as the site has you write it. A gate refusing
+for lack of enough fraud cases in a cross-validation fold was possible
+(the sample only has 35 fraud cases in total); that is not what happened
+here. Neither the threshold nor `gate.py`'s code was changed to get this
+result.
+
+Checking the pinned linter:
+```
+grep -n "ruff" .github/workflows/ci.yml
+```
+```
+      - run: pip install -r requirements.txt pytest ruff==0.16.0 httpx   # pinned: an unpinned linter changes rules on its own
+      - run: ruff check src scripts
+```
+
+The workflow shipped here **does not run**: GitHub only reads workflows
+at a repository's root, and this one lives under
+`bloc-6/.github/workflows/`. Nothing exists at this exercises repository's
+root (`ls .github` answers "No such file or directory" there) — this
+`ci.yml` is teaching content, meant to be read, not run; the learner's
+real pipeline runs on their own `fraud-detection` repository.
+
 ## 4. Le README du projet
 
 Il change à ce bloc — la seule modification que l'extraction du site lui
 apporte, via l'exercice lazygit (étape 5, `printf` suivi d'un commit fait
 au clavier dans l'interface de lazygit plutôt qu'en ligne de commande). Il
 contient désormais :
+
+```
+# fraud-detection
+MLOps training project - real-time card fraud detection.
+```
+
+### 4. The project's README
+
+It changes in this block — the only change the site's extraction makes to
+it, via the lazygit exercise (step 5, a `printf` followed by a commit made
+by hand in the lazygit interface rather than on the command line). It now
+contains:
 
 ```
 # fraud-detection

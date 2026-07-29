@@ -1,5 +1,8 @@
 > Exemple de cadrage rédigé à l'étape 6 du bloc 1 — pas un corrigé : chaque
 > apprenant écrit le sien, avec ses propres mots.
+>
+> Example scoping written at block 1's step 6 — not a model answer: each
+> learner writes their own, in their own words.
 
 # Scoping - real-time card fraud detection
 
