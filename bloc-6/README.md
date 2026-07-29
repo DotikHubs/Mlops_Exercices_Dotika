@@ -31,11 +31,10 @@ avant que le quatrième construise et publie l'image.
     ```
     - run: pip install -r requirements.txt pytest ruff==0.16.0 httpx   # pinned: an unpinned linter changes rules on its own
     ```
-    `ruff==0.16.0` est épinglé, avec le commentaire du cours. Un dépôt de
-    référence externe à ce cours porte encore une ligne `ruff` nue — c'est
-    précisément la version que ce bloc apprend à ne pas écrire : un linter
-    non épinglé change de règles tout seul, un jour donné, sur du code qui
-    n'a pas bougé.
+    `ruff==0.16.0` est épinglé, avec le commentaire du cours. C'est
+    précisément ce que ce bloc apprend : un linter non épinglé change de
+    règles tout seul, un jour donné, sur du code qui n'a pas bougé — et la
+    chaîne passe au rouge sans que personne n'ait rien touché.
 - `scripts/__init__.py` — déclare `scripts/` comme un package. Les scripts
   s'invoquent désormais par `python -m scripts.xxx`, qui met le dossier
   racine du bloc sur `sys.path` (ce que `python scripts/xxx.py` ne fait
@@ -113,11 +112,10 @@ publishes the image.
     ```
     - run: pip install -r requirements.txt pytest ruff==0.16.0 httpx   # pinned: an unpinned linter changes rules on its own
     ```
-    `ruff==0.16.0` is pinned, with the course's own comment. An external
-    reference repository outside this course still carries a bare `ruff`
-    line — that is exactly the version this block teaches you not to
-    write: an unpinned linter changes its own rules, on a given day, on
-    code that hasn't moved.
+    `ruff==0.16.0` is pinned, with the course's own comment. That is
+    exactly what this block teaches: an unpinned linter changes its own
+    rules, on a given day, on code that hasn't moved — and the pipeline
+    turns red without anyone having touched a thing.
 - `scripts/__init__.py` — declares `scripts/` as a package. Scripts are
   now invoked as `python -m scripts.xxx`, which puts the block's root
   folder on `sys.path` (something `python scripts/xxx.py` doesn't do) —
