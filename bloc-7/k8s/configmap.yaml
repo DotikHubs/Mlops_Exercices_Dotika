@@ -1,14 +1,12 @@
 # A ConfigMap: config lives here, not baked into the image, so an
 # environment change (a URL, a flag) never forces a rebuild.
 #
-# La valeur ci-dessous n'est pas portable : c'est la passerelle du réseau
-# docker que kind crée pour son cluster, vue DEPUIS UN POD. Ni localhost
-# (c'est le pod), ni host.docker.internal (inconnu du DNS du cluster, macOS
-# compris) : le site le mesure ainsi, à la création du cluster —
+# The address below is NOT portable: it is the gateway of the docker network
+# kind creates for its cluster, seen FROM A POD. Not localhost (that is the
+# pod itself), not host.docker.internal (unknown to the cluster's DNS, macOS
+# included). Measure it on your own machine before applying this manifest:
 #   docker network inspect kind -f '{{(index .IPAM.Config 0).Gateway}}'
-# — et documente 172.18.0.1 comme la valeur typique. Recalculez-la sur votre
-# machine avant d'appliquer ce manifeste : elle peut différer d'une machine
-# à l'autre.
+# 172.18.0.1 is the typical value, not a guaranteed one.
 apiVersion: v1
 kind: ConfigMap
 metadata:

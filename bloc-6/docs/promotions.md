@@ -9,9 +9,9 @@
 > from `data/sample.csv` — not the course figures (see `docs/runs.md`).
 
 ## 2026-07-28 - fraud-detector v2 -> @production
-- why: coût mesuré le plus bas des trois runs (116 EUR contre 311 et 555 ;
-  le coût en euros est la métrique de décision du projet — voir
-  `docs/cadrage.md` — pas le PR-AUC seul, qui est ici le plus faible des
-  trois : 0.7206 contre 0.7337 et 0.8956)
-- who: dotika (vérification de ce dossier)
-- rollback: même script avec `version=1`
+- why: lowest measured cost of the three runs (116 EUR against 311 and 555;
+  euro cost is this project's decision metric - see `docs/cadrage.md` - not
+  PR-AUC alone, which is here the lowest of the three: 0.7206 against 0.7337
+  and 0.8956)
+- who: dotika (checking this folder)
+- rollback: same script with `version=1`
