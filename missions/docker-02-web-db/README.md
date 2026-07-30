@@ -17,7 +17,7 @@ vides, avec le contrat à respecter en commentaire.
 
 ```
 web/app.py            fourni — l'application. Ne la modifie pas.
-web/requirements.txt  fourni — ses dépendances.
+web/requirements.txt  À TOI. Deux lignes, données à l'étape 1.
 web/Dockerfile        À TOI.
 db/init.sql           fourni — la table livres et douze ouvrages.
 compose.yml           À TOI.
@@ -32,6 +32,32 @@ quand tu tournes en rond depuis dix minutes. Le second quand tu tournes en rond
 depuis vingt.
 
 ## Étape 1 — Le conteneur web, tout seul
+
+### D'abord, déclarer les dépendances
+
+`app.py` importe deux bibliothèques que Python n'a pas d'origine : **Flask**, qui
+sert la page, et **psycopg**, le pilote qui parle à PostgreSQL. Une image Python
+nue ne les contient pas ; ton `Dockerfile` devra les installer, et il ira les
+lire dans un fichier que tu dois écrire.
+
+Crée `web/requirements.txt` avec exactement ces deux lignes :
+
+```
+flask==3.1.0
+psycopg[binary]==3.2.3
+```
+
+Deux détails qui ne s'inventent pas, et qu'on te donne pour cette raison :
+
+- **Les versions sont épinglées.** Sans elles, la même image construite dans six
+  mois n'embarquerait pas le même code — et c'est précisément ce que la
+  conteneurisation est censée empêcher.
+- **`psycopg[binary]`, pas `psycopg`.** Le suffixe entre crochets réclame la
+  version précompilée. Sans lui, pip essaie de compiler le pilote depuis ses
+  sources, et l'image `python:3.12-slim` n'a ni compilateur C ni en-têtes
+  PostgreSQL : tu récolterais un mur d'erreurs qui n'apprend rien sur Docker.
+
+### Ensuite, l'image
 
 Écris `web/Dockerfile`, construis l'image, lance-la.
 
@@ -283,7 +309,7 @@ empty, with the contract to honour written in comments.
 
 ```
 web/app.py            provided — the application. Do not modify it.
-web/requirements.txt  provided — its dependencies.
+web/requirements.txt  YOURS. Two lines, given in step 1.
 web/Dockerfile        YOURS.
 db/init.sql           provided — the livres table and twelve books.
 compose.yml           YOURS.
@@ -298,6 +324,32 @@ have been going in circles for ten minutes. The second one when you have been
 going in circles for twenty.
 
 ## Step 1 — The web container, on its own
+
+### First, declare the dependencies
+
+`app.py` imports two libraries Python does not ship with: **Flask**, which serves
+the page, and **psycopg**, the driver that talks to PostgreSQL. A bare Python
+image contains neither; your `Dockerfile` will have to install them, and it will
+read them from a file you have to write.
+
+Create `web/requirements.txt` with exactly these two lines:
+
+```
+flask==3.1.0
+psycopg[binary]==3.2.3
+```
+
+Two details you could not have guessed, which is why we hand them to you:
+
+- **The versions are pinned.** Without them, the same image built six months
+  from now would not carry the same code — precisely what containerisation is
+  meant to prevent.
+- **`psycopg[binary]`, not `psycopg`.** The bracketed suffix asks for the
+  prebuilt version. Without it, pip tries to compile the driver from source, and
+  the `python:3.12-slim` image has neither a C compiler nor the PostgreSQL
+  headers: you would earn a wall of errors that teaches nothing about Docker.
+
+### Then, the image
 
 Write `web/Dockerfile`, build the image, run it.
 

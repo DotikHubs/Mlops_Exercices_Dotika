@@ -26,6 +26,15 @@ attendre_db() {
 
 etape_1() {
   titre "Étape 1 — le conteneur web tourne, seul"
+  if [ ! -f web/requirements.txt ]; then
+    ko "web/requirements.txt n'existe pas — l'étape 1 du README en donne les deux lignes"
+    return
+  fi
+  if grep -q 'psycopg\[binary\]' web/requirements.txt; then
+    ok "web/requirements.txt réclame bien le pilote précompilé"
+  else
+    ko "web/requirements.txt ne demande pas psycopg[binary] — sans les crochets, pip compile depuis les sources et l'image slim n'a pas de quoi"
+  fi
   if docker image inspect catalogue-web >/dev/null 2>&1; then
     ok "l'image catalogue-web existe"
   else
