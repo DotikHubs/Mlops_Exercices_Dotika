@@ -13,6 +13,10 @@ référence à relire après. La chaîne CI du bloc 6, en particulier, ne
 s'exécute que sur votre dépôt à vous : les workflows livrés ici sont là pour
 être lus, pas pour tourner.
 
+À côté des dossiers de blocs, `missions/` — des exercices Docker courts et
+autonomes, sans rapport avec le détecteur de fraude. À faire avant le bloc 4,
+ou pour s'échauffer. Chacun porte son propre vérificateur.
+
 ### 1. What this is
 
 The exercises for Dotika's MLOps training (five days, eight blocks plus a GPU
@@ -25,6 +29,10 @@ it is a safety net, to catch back up when you've fallen behind, and a
 reference to revisit afterwards. The block 6 CI pipeline, in particular, only
 runs on your own repository: the workflows shipped here are meant to be
 read, not run.
+
+Alongside the block folders, `missions/` — short, standalone Docker
+exercises, unrelated to the fraud detector. Work through them before block 4,
+or as a warm-up. Each one ships its own checker.
 
 ## 2. Démarrage
 

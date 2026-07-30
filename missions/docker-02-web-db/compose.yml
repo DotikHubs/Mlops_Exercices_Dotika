@@ -1,0 +1,13 @@
+# À toi d'écrire. Deux services :
+#
+#   web  — construit depuis ./web, publié sur le port 8080 de ta machine
+#   db   — image postgres:16
+#
+# Ce que chacun attend de son environnement :
+#
+#   db   POSTGRES_USER=catalogue  POSTGRES_PASSWORD=catalogue  POSTGRES_DB=catalogue
+#        et db/init.sql monté dans /docker-entrypoint-initdb.d/
+#
+#   web  DB_HOST, DB_NAME, DB_USER, DB_PASSWORD
+#        Seul DB_HOST n'a pas de valeur par défaut dans app.py. C'est
+#        volontaire : c'est la question de l'étape 3.
