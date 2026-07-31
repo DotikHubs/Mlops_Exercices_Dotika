@@ -20,10 +20,24 @@ Tu auras besoin d'un terminal.
 
 ## Étape 1 — Installer Docker
 
-Télécharge et installe **Docker Desktop** : <https://www.docker.com/products/docker-desktop/>
-
+**macOS et Windows** — télécharge et installe **Docker Desktop** :
+<https://www.docker.com/products/docker-desktop/>
 Lance-le après l'installation, et attends que son icône indique que le moteur
-tourne. Sous Linux, `docker engine` seul suffit.
+tourne. Sous Windows, Docker Desktop exige **WSL 2** : c'est lui qui fournit le
+noyau Linux, sans quoi rien ne démarre.
+
+**Linux** — n'installe **pas** Docker Desktop : ton noyau est déjà un noyau
+Linux, la machine virtuelle qu'il ajoute ne sert à rien. Installe le moteur seul :
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+```
+
+Puis **ferme ta session et rouvre-la** — sans cette étape, chaque commande
+`docker` réclamera `sudo`. C'est l'erreur la plus fréquente sous Linux.
+La page officielle, si tu préfères les paquets de ta distribution :
+<https://docs.docker.com/engine/install/>
 
 ```bash
 docker --version
@@ -129,10 +143,25 @@ You will need a terminal.
 
 ## Step 1 — Install Docker
 
-Download and install **Docker Desktop**: <https://www.docker.com/products/docker-desktop/>
-
+**macOS and Windows** — download and install **Docker Desktop**:
+<https://www.docker.com/products/docker-desktop/>
 Launch it after the installation, and wait until its icon says the engine is
-running. On Linux, the `docker engine` alone is enough.
+running. On Windows, Docker Desktop requires **WSL 2**: that is what provides
+the Linux kernel, without it nothing starts.
+
+**Linux** — do **not** install Docker Desktop: your kernel is already a Linux
+kernel, and the virtual machine it adds serves no purpose. Install the engine
+alone:
+
+```bash
+curl -fsSL https://get.docker.com | sh
+sudo usermod -aG docker $USER
+```
+
+Then **log out and back in** — without this step, every `docker` command will
+ask for `sudo`. It is the most common mistake on Linux.
+The official page, if you prefer your distribution's packages:
+<https://docs.docker.com/engine/install/>
 
 ```bash
 docker --version
