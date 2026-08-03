@@ -9,10 +9,16 @@ Le dépôt est public et à jour sur `main`. Les cinq missions Docker ont leur
 énoncé, leur `check.sh` et leur corrigé. Les huit blocs portent l'état final du
 fil rouge, vérifié à l'exécution (voir le README racine, § 4).
 
-**Chantier ouvert, non commencé** : donner aux blocs ce que les missions ont
-déjà — un énoncé et un corrigé séparés. Aujourd'hui un bloc livre le résultat
-fini ; l'apprenant qui suit le pas-à-pas du deck a la réponse sous les yeux.
-C'est le seul manque de fond identifié.
+**Chantier en cours** : donner aux blocs ce que les missions ont déjà — un
+énoncé et un corrigé séparés. **Le bloc 4 (Docker) sert de pilote et est
+fait** : `bloc-4/exercice/`. Les sept autres blocs restent à traiter, à la
+convention éprouvée ici — à décider après une session en salle.
+
+> **Décision de forme** : l'exercice est un **sous-dossier** du bloc. Le bloc
+> lui-même ne bouge pas : il reste l'état fini et le filet de rattrapage que le
+> README racine promet, et il devient le corrigé que l'énoncé désigne. Le code
+> du point de départ n'est pas dupliqué — `preparer.sh` l'apporte du bloc
+> précédent, deux copies divergeant au premier correctif.
 
 ---
 
@@ -72,6 +78,33 @@ serveur et sépare les deux échecs.
 Docker Desktop peut rendre `docker image inspect nom:tag` temporairement
 introuvable juste après une suppression d'image, alors que `docker image ls` la
 liste. C'est transitoire — ne pas conclure à un bug du script.
+
+### Le bloc 4 a enfin un exercice (pilote)
+
+`bloc-4/exercice/` — les quatre livrables troués, l'énoncé bilingue, les quatre
+TP du cours, et un `check.sh` sur les **neuf critères d'acceptation** que le
+deck posait déjà en vrai/faux sans que rien ne les vérifie.
+
+⚠ Le cours Docker compte **quatre TP (0 à 3) plus la mission**, pas douze labs.
+Les « douze labs » viennent de `bloc-4.html`, la page du **site**, antérieure à
+la refonte du deck en dix parties. Ne pas se fier à cette page.
+
+Trois défauts trouvés **en jouant l'exercice avec la vraie solution**, jamais
+en le relisant :
+
+1. **`docker image inspect .Size` ment** quand le store containerd est actif :
+   162 Mo pour une image que `docker images` mesure à 758. Le plafond de 900 Mo
+   du critère 09 aurait laissé passer quatre gigaoctets.
+2. Le `--host 0.0.0.0` de mlflow était compté comme une adresse IP en dur : le
+   critère 04 échouait sur une solution juste.
+3. **Sur macOS, AirPlay tient le port 5000**, celui de mlflow — `docker compose
+   up` s'arrête sur `address already in use` et le critère 01 tombe sans faute
+   de l'apprenant. Le cours connaissait ce piège, pas ce dépôt. Il est
+   désormais dans l'énoncé **et** dans `bloc-4/README.md`.
+
+> **Leçon** : un vérificateur se teste dans les deux sens. Vert sur la vraie
+> solution, rouge et utile sur un exercice vide. Les trois défauts ci-dessus
+> étaient invisibles à la relecture.
 
 ---
 
