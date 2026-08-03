@@ -18,7 +18,10 @@ le wifi de la salle.
 Chaque `check.sh` demande un terminal POSIX : macOS, Linux, ou Git Bash / WSL
 sous Windows.
 
-Les corrigés sont publiés séparément, après la session.
+Les corrigés sont dans [`solutions/`](solutions/) — un par mission, chacun
+expliquant *pourquoi* la solution prend cette forme. Ils sont là pour après :
+une réponse lue avant d'avoir cherché ne laisse aucune trace, et le `check.sh`
+est un bien meilleur interlocuteur qu'un fichier qui a toujours raison.
 
 ---
 
@@ -40,4 +43,7 @@ weighs 850 MB — build it before the session rather than on the classroom wifi.
 
 Every `check.sh` needs a POSIX shell: macOS, Linux, or Git Bash / WSL on Windows.
 
-Solutions are published separately, after the session.
+The solutions live in [`solutions/`](solutions/) — one per mission, each
+explaining *why* the answer takes the shape it does. They are meant for
+afterwards: an answer read before you have searched leaves nothing behind, and
+`check.sh` makes a far better interlocutor than a file that is always right.

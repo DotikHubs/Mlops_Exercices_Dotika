@@ -1,0 +1,25 @@
+services:
+  web:
+    build: ./web
+    ports:
+      - "8080:5000"
+    environment:
+      DB_HOST: db
+      DB_NAME: catalogue
+      DB_USER: catalogue
+      DB_PASSWORD: catalogue
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: catalogue
+      POSTGRES_PASSWORD: catalogue
+      POSTGRES_DB: catalogue
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:
