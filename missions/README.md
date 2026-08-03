@@ -8,6 +8,12 @@ seul, dans l'ordre, en s'autocorrigeant avec le `check.sh` de chaque dossier.
 | [`docker-00-hello`](docker-00-hello/) | installer Docker, lancer un premier conteneur | 20 min | avant la formation |
 | [`docker-01-premier-conteneur`](docker-01-premier-conteneur/) | image et conteneur, `build`, `run`, publication de port | 45 min | avant le bloc 4 |
 | [`docker-02-web-db`](docker-02-web-db/) | deux services, réseau, variables d'environnement, volume | 1 h 30 | avant le bloc 4 |
+| [`docker-03-tetris`](docker-03-tetris/) | conteneur interactif : `-it`, détacher, rattacher, cycle de vie | 30 min | avant le bloc 4 |
+| [`docker-04-doom`](docker-04-doom/) | *bonus* — application graphique, plusieurs processus, données hors de l'image | 1 h | quand tu veux |
+
+La mission 04 est facultative : elle n'apporte aucune notion dont le bloc 4 ait
+besoin, et son image pèse 850 Mo — à construire avant la session plutôt que sur
+le wifi de la salle.
 
 Chaque `check.sh` demande un terminal POSIX : macOS, Linux, ou Git Bash / WSL
 sous Windows.
@@ -26,6 +32,11 @@ them alone, in order, checking your own work with each folder's `check.sh`.
 | [`docker-00-hello`](docker-00-hello/) | install Docker, run a first container | 20 min | before the training |
 | [`docker-01-premier-conteneur`](docker-01-premier-conteneur/) | image vs container, `build`, `run`, port publishing | 45 min | before block 4 |
 | [`docker-02-web-db`](docker-02-web-db/) | two services, networking, environment variables, volume | 1 h 30 | before block 4 |
+| [`docker-03-tetris`](docker-03-tetris/) | interactive containers: `-it`, detach, reattach, lifecycle | 30 min | before block 4 |
+| [`docker-04-doom`](docker-04-doom/) | *bonus* — a graphical app, several processes, data kept outside the image | 1 h | whenever you like |
+
+Mission 04 is optional: it teaches nothing block 4 depends on, and its image
+weighs 850 MB — build it before the session rather than on the classroom wifi.
 
 Every `check.sh` needs a POSIX shell: macOS, Linux, or Git Bash / WSL on Windows.
 
