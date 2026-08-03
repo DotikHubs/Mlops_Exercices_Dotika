@@ -1,0 +1,10 @@
+# Apportés par ./preparer.sh depuis le bloc 3 : ils ont leur source là-bas, et
+# les versionner ici en ferait deux copies qui divergent au premier correctif.
+src/
+tests/
+models/
+data/
+
+# Le travail de l'apprenant reste chez lui.
+.venv/
+**/__pycache__/

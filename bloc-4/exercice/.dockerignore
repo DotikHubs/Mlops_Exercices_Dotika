@@ -1,0 +1,28 @@
+# Ce qui ne monte jamais dans le contexte de construction. Un livrable de la
+# mission, et le sujet du TP 1.
+#
+# Ce fichier est lu par le démon AVANT la première ligne du Dockerfile : rien
+# de ce qui est listé ici ne peut atterrir dans une couche, même si un COPY le
+# demandait.
+#
+# TODO : complète la liste. Cinq familles à écarter, et une subtilité.
+#
+#   - les données (elles arrivent par un volume, jamais par l'image)
+#   - l'environnement virtuel local
+#   - l'historique Git
+#   - les secrets
+#   - les notebooks
+#
+# ⚠ La subtilité : les motifs de ce fichier ne sont PAS récursifs. Un
+#   __pycache__/ tout seul ne filtre que celui de la racine et laisse passer
+#   celui de src/. Le double astérisque compte.
+
+___
+___
+___
+___
+___
+
+# TODO : le Python précompilé, à tous les niveaux de l'arborescence.
+___
+___

@@ -1,0 +1,23 @@
+# La liste des dépendances, toutes versions figées. Un livrable de la mission.
+#
+# Tu pars de celle du bloc 3, qui en compte onze. Celle-ci n'en garde que
+# SEPT : uniquement ce que l'image sert réellement en production.
+#
+# La question à se poser pour chaque ligne : est-ce que le conteneur qui
+# répond sur /predict s'en sert ? Un outil de développement — de quoi ouvrir
+# un notebook, tracer une courbe, lancer les tests — n'a rien à faire dans une
+# image de production : il l'alourdit et élargit sa surface d'attaque.
+#
+# ⚠ Versions figées, toutes. Une image qui se reconstruit différemment dans
+#   six mois n'est pas reproductible, et c'est tout ce qu'on lui demande.
+#
+# TODO : les sept lignes. Reprends les versions exactes de
+#        ../../bloc-3/requirements.txt — ne les réinvente pas.
+
+___
+___
+___
+___
+___
+___
+___

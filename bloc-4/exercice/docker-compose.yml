@@ -1,0 +1,64 @@
+# Le fichier de composition. Un livrable de la mission, et le sujet du TP 3.
+#
+# Trois services. C'est ce fichier qui fait passer le critère 01 : depuis un
+# clone propre, UNE SEULE commande met tout debout.
+#
+#   api     ton image, construite depuis ce dossier, publiée sur le port 8000
+#   db      PostgreSQL 16, qui doit être VRAIMENT prêt avant que l'api démarre
+#   mlflow  le serveur de tracking, image ghcr.io/mlflow/mlflow:v2.22.0,
+#           lancé par : mlflow server --host 0.0.0.0
+#                       --backend-store-uri sqlite:////mlflow/mlflow.db
+
+services:
+  api:
+    # TODO : construire depuis ce dossier, et nommer l'image.
+    ___
+    ___
+    # TODO : publier le port. À gauche ta machine, à droite le conteneur.
+    ports:
+      - "___"
+    depends_on:
+      # TODO : « démarré » ne veut pas dire « prêt ». Postgres accepte les
+      #        connexions plusieurs secondes après le lancement du conteneur.
+      #        Une condition existe pour attendre la vraie disponibilité —
+      #        elle s'appuie sur le healthcheck de db, plus bas.
+      db:
+        condition: ___
+      mlflow:
+        condition: service_started
+
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: dotika
+      POSTGRES_PASSWORD: dotika
+      POSTGRES_DB: transactions
+    volumes:
+      # TODO : critère 05 — on détruit tout, on relance, les données sont là.
+      #        Postgres écrit dans /var/lib/postgresql/data. Sans montage, ce
+      #        dossier vit dans la couche modifiable du conteneur et meurt avec
+      #        lui. Il te faut un VOLUME NOMMÉ — pas un chemin de ta machine —
+      #        et il se déclare aussi en bas de ce fichier.
+      - ___:/var/lib/postgresql/data
+    # TODO : le test de bonne santé. pg_isready dit si la base accepte
+    #        vraiment les connexions. Forme : test, interval, retries.
+    healthcheck:
+      test: ["CMD-SHELL", "___"]
+      interval: 5s
+      retries: 5
+
+  mlflow:
+    # TODO : l'image et la commande, données en tête de fichier.
+    ___
+    ___
+    ports:
+      - "5000:5000"
+    volumes:
+      - mlflowdata:/mlflow
+
+# TODO : déclare ici les volumes nommés utilisés plus haut. Sans cette
+#        section, Docker ne sait pas que ce sont des volumes — il croirait à
+#        des chemins.
+volumes:
+  ___
+  mlflowdata:
