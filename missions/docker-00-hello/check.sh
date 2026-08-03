@@ -11,10 +11,17 @@ ko()    { printf '%s❌%s %s\n' "$ROUGE" "$RAZ" "$1"; ECHECS=$((ECHECS + 1)); }
 
 etape_1() {
   titre "Étape 1 — Docker est installé"
-  if docker --version >/dev/null 2>&1; then
-    ok "docker répond : $(docker --version)"
+  if ! command -v docker >/dev/null 2>&1; then
+    ko "la commande docker est introuvable : l'installation n'a pas abouti, ou le terminal n'a pas été rouvert depuis"
+    return
+  fi
+  ok "la commande docker répond : $(docker --version)"
+  # docker --version ne prouve que le client : il répond même moteur éteint.
+  # C est le serveur qu il faut interroger pour savoir si Docker travaille.
+  if docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
+    ok "le moteur tourne : serveur $(docker version --format '{{.Server.Version}}')"
   else
-    ko "la commande docker est introuvable, ou le moteur n'est pas démarré"
+    ko "le client est là, mais le moteur ne répond pas : démarre Docker Desktop (ou colima start), attends qu'il soit prêt"
   fi
 }
 

@@ -9,6 +9,24 @@ titre() { printf '\n%s%s%s\n' "$GRIS" "$1" "$RAZ"; }
 ok()    { printf '%s✅%s %s\n' "$VERT" "$RAZ" "$1"; }
 ko()    { printf '%s❌%s %s\n' "$ROUGE" "$RAZ" "$1"; ECHECS=$((ECHECS + 1)); }
 
+# Le moteur Docker répond-il ? Sans ce contrôle, chaque `docker inspect` échoue
+# pour la même raison, et le script conclut « image introuvable » — un diagnostic
+# faux, qui envoie reconstruire une image déjà présente.
+moteur_pret() {
+  if ! command -v docker >/dev/null 2>&1; then
+    printf "\n%s❌%s la commande docker est introuvable sur ce poste.\n" "$ROUGE" "$RAZ"
+    printf "%s   C'est la mission 00 qui installe Docker : commence par elle.%s\n" "$GRIS" "$RAZ"
+    return 1
+  fi
+  if ! docker version --format '{{.Server.Version}}' >/dev/null 2>&1; then
+    printf "\n%s❌%s docker est installé, mais son moteur ne répond pas.\n" "$ROUGE" "$RAZ"
+    printf "%s   Démarre Docker Desktop (ou colima start), attends qu'il soit prêt, puis relance.%s\n" "$GRIS" "$RAZ"
+    return 1
+  fi
+  return 0
+}
+moteur_pret || exit 2
+
 # Identifiants des conteneurs EN COURS issus d'une image donnée.
 tournent() { docker ps --filter "ancestor=$1" --quiet 2>/dev/null; }
 
