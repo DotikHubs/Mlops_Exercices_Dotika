@@ -289,6 +289,9 @@ Ce que tu viens de construire — une application et sa base, deux conteneurs, u
 réseau, un volume — est exactement la forme du système que tu conteneuriseras au
 bloc 4, avec l'API de détection de fraude à la place du catalogue.
 
+Il te reste la mission 03, courte : tes conteneurs ont jusqu'ici servi du
+réseau, aucun ne t'a jamais écouté taper.
+
 ---
 
 # Mission 02 — Making two containers talk
@@ -576,3 +579,6 @@ docker compose down -v
 What you have just built — an application and its database, two containers, a
 network, a volume — is exactly the shape of the system you will containerise in
 block 4, with the fraud detection API in place of the catalogue.
+
+Mission 03 is still waiting, and it is short: so far your containers have served
+the network, and not one of them has ever listened to you type.

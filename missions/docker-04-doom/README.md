@@ -82,6 +82,24 @@ docker run --rm -v "$PWD/wads:/out" debian:bookworm-slim \
 ls -lh wads/
 ```
 
+<details>
+<summary>Sous Windows, dans Git Bash</summary>
+
+Git Bash réécrit tout ce qui ressemble à un chemin Unix avant de le passer à
+Docker : le `/out` de ton `-v` devient `C:/Program Files/Git/out`, et le montage
+atterrit là où tu ne l'attends pas — quand il ne casse pas franchement.
+Désactive cette conversion pour la commande :
+
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD/wads:/out" debian:bookworm-slim \
+  sh -c "apt-get update -qq && apt-get install -y -qq freedoom && cp /usr/share/games/doom/freedoom*.wad /out/"
+```
+
+Ce préfixe vaut pour **toutes** les commandes `-v` de cette mission, y compris
+celles des étapes 4 et 5. Sous WSL, sous macOS et sous Linux, il n'a pas lieu
+d'être.
+</details>
+
 Deux fichiers d'environ 26 Mo chacun, sur **ta** machine. Regarde bien ce que tu
 viens de faire : un conteneur a vécu une trentaine de secondes, installé un
 paquet, déposé deux fichiers chez toi, et disparu sans laisser de trace. Tu n'as
@@ -249,6 +267,23 @@ docker run --rm -v "$PWD/wads:/out" debian:bookworm-slim \
   sh -c "apt-get update -qq && apt-get install -y -qq freedoom && cp /usr/share/games/doom/freedoom*.wad /out/"
 ls -lh wads/
 ```
+
+<details>
+<summary>On Windows, in Git Bash</summary>
+
+Git Bash rewrites anything that looks like a Unix path before handing it to
+Docker: the `/out` in your `-v` becomes `C:/Program Files/Git/out`, and the mount
+lands somewhere you did not expect — when it does not break outright. Turn that
+conversion off for the command:
+
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD/wads:/out" debian:bookworm-slim \
+  sh -c "apt-get update -qq && apt-get install -y -qq freedoom && cp /usr/share/games/doom/freedoom*.wad /out/"
+```
+
+That prefix applies to **every** `-v` command in this mission, including those in
+steps 4 and 5. Under WSL, macOS and Linux, it has no reason to exist.
+</details>
 
 Two files of about 26 MB each, on **your** machine. Look closely at what you just
 did: a container lived for thirty seconds, installed a package, dropped two files

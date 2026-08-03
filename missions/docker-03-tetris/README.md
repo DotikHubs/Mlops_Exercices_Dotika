@@ -40,6 +40,22 @@ exit
 Debian, un système de fichiers complet, et ta machine juste derrière. `exit` te
 ramène chez toi et le conteneur meurt.
 
+<details>
+<summary>« the input device is not a TTY » — Windows, Git Bash</summary>
+
+Git Bash n'est pas un vrai terminal Windows : il ne sait pas fournir le TTY que
+`-t` réclame. Préfixe la commande par `winpty`, livré avec Git pour Windows :
+
+```bash
+winpty docker run --rm -it debian:bookworm-slim bash
+```
+
+Le préfixe vaut pour toutes les commandes `-it` de cette mission, et pour
+`docker attach` à l'étape 4. Sous WSL, sous macOS et sous Linux, il n'est jamais
+nécessaire — et selon ta version de Docker Desktop, il se peut qu'il ne le soit
+pas non plus chez toi : essaie d'abord sans.
+</details>
+
 Deux lettres ont tout changé, et elles ne font pas la même chose :
 
 - **`-i`** (*interactive*) branche ton clavier sur l'entrée du conteneur. Sans
@@ -236,6 +252,22 @@ exit
 
 Debian, a complete filesystem, and your machine right behind it. `exit` brings
 you home and the container dies.
+
+<details>
+<summary>"the input device is not a TTY" — Windows, Git Bash</summary>
+
+Git Bash is not a real Windows terminal: it cannot provide the TTY that `-t`
+asks for. Prefix the command with `winpty`, shipped with Git for Windows:
+
+```bash
+winpty docker run --rm -it debian:bookworm-slim bash
+```
+
+The prefix applies to every `-it` command in this mission, and to `docker attach`
+in step 4. Under WSL, macOS and Linux it is never needed — and depending on your
+Docker Desktop version it may not be needed on your machine either: try without
+it first.
+</details>
 
 Two letters changed everything, and they do not do the same job:
 
