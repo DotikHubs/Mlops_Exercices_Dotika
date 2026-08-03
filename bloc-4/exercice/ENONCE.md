@@ -89,6 +89,31 @@ C'est fini quand ces neuf points passent. Vrai ou faux, **tu vérifies seul** :
 > 2026, macOS arm64. Si tu es largement au-dessus, c'est le TP 2 qu'il faut
 > repasser.
 
+## Le piège du port 5000, sur Mac
+
+Sur macOS, **le récepteur AirPlay écoute sur le port 5000** — celui-là même que
+réclame MLflow. `docker compose up` s'arrête alors sur :
+
+```
+Error response from daemon: ports are not available:
+listen tcp 0.0.0.0:5000: bind: address already in use
+```
+
+Ta configuration n'y est pour rien. Regarde qui occupe le port :
+
+```bash
+lsof -nP -iTCP:5000 -sTCP:LISTEN
+curl -sI localhost:5000 | grep -i '^server'
+```
+
+`ControlCenter` et `Server: AirTunes/...` désignent AirPlay. Deux sorties : le
+couper (Réglages → Général → AirDrop et Handoff → Récepteur AirPlay), ou publier
+MLflow ailleurs sur ta machine — `"5001:5000"`, seule la partie gauche change.
+La seconde ne coûte rien et vaut mieux : un port occupé sur un poste de travail
+est une situation ordinaire, pas un accident.
+
+*Rencontré et vérifié le 2026-08-03, macOS, Docker 29.6.1.*
+
 ## Le corrigé
 
 Il est **au-dessus de ce dossier** : `bloc-4/` porte les quatre fichiers dans
@@ -184,6 +209,31 @@ It is done when these nine pass. True or false, **you check them yourself**:
 
 > The ceiling is calibrated on `fraud-api:0.2`: **758 MB** measured on 28 July
 > 2026, macOS arm64. If you are well above it, lab 2 is the one to redo.
+
+## The port 5000 trap, on Mac
+
+On macOS, **the AirPlay receiver listens on port 5000** — the very one MLflow
+asks for. `docker compose up` then stops on:
+
+```
+Error response from daemon: ports are not available:
+listen tcp 0.0.0.0:5000: bind: address already in use
+```
+
+Your configuration is not at fault. Look at who holds the port:
+
+```bash
+lsof -nP -iTCP:5000 -sTCP:LISTEN
+curl -sI localhost:5000 | grep -i '^server'
+```
+
+`ControlCenter` and `Server: AirTunes/...` mean AirPlay. Two ways out: turn it
+off (Settings → General → AirDrop & Handoff → AirPlay Receiver), or publish
+MLflow somewhere else on your machine — `"5001:5000"`, only the left-hand side
+changes. The second costs nothing and is the better habit: a busy port on a
+workstation is an ordinary situation, not an accident.
+
+*Hit and verified on 2026-08-03, macOS, Docker 29.6.1.*
 
 ## The solution
 

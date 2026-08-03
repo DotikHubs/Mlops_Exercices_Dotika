@@ -209,6 +209,15 @@ travail a laissé une image portant ce même nom, `docker compose up` la
 réutilise telle quelle, en silence — `docker compose up -d --build` force
 la reconstruction depuis ce dossier.
 
+Second piège, sur Mac : le service `mlflow` publie le port 5000, et **le
+récepteur AirPlay de macOS écoute déjà dessus**. `docker compose up` s'arrête
+alors sur `bind: address already in use`, sans que la configuration soit en
+cause. `lsof -nP -iTCP:5000 -sTCP:LISTEN` montre `ControlCenter`, et
+`curl -sI localhost:5000` répond `Server: AirTunes/...`. Deux sorties : couper
+le récepteur (Réglages → Général → AirDrop et Handoff), ou publier MLflow sur
+un autre port de la machine — `"5001:5000"`, seule la partie gauche change.
+Rencontré le 2026-08-03, macOS, Docker 29.6.1.
+
 `requirements.txt` a été réécrit à ce bloc (§1) : sept paquets de
 production, plus `jupyter`, `matplotlib` et les outils de test
 (`pytest`, `httpx`) du bloc 3 qui en sortent. Dans le cours, l'apprenant
@@ -319,6 +328,15 @@ only rebuilds `api` if the `fraud-api:0.2` image does not already
 exist on the machine. If some other piece of work left an image under
 that same name, `docker compose up` silently reuses it as is —
 `docker compose up -d --build` forces a rebuild from this folder.
+
+A second pitfall, on Mac: the `mlflow` service publishes port 5000, and
+**macOS's AirPlay receiver already listens there**. `docker compose up` then
+stops on `bind: address already in use`, with nothing wrong in the
+configuration. `lsof -nP -iTCP:5000 -sTCP:LISTEN` shows `ControlCenter`, and
+`curl -sI localhost:5000` answers `Server: AirTunes/...`. Two ways out: turn
+the receiver off (Settings → General → AirDrop & Handoff), or publish MLflow on
+another port of the machine — `"5001:5000"`, only the left-hand side changes.
+Hit on 2026-08-03, macOS, Docker 29.6.1.
 
 `requirements.txt` was rewritten in this block (§1): seven production
 packages, plus `jupyter`, `matplotlib` and the test tools (`pytest`,

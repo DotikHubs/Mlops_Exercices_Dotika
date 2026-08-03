@@ -38,6 +38,21 @@ c_api() { docker compose ps -q api 2>/dev/null | head -1; }
 # L'image réellement utilisée par ce conteneur.
 img_api() { local c; c="$(c_api)"; [ -n "$c" ] && docker inspect -f '{{.Config.Image}}' "$c" 2>/dev/null; }
 
+# La taille SUR DISQUE d'une image, en mégaoctets.
+#
+# ⚠ Ne pas remplacer par « docker image inspect -f {{.Size}} » : quand le store
+#   containerd est actif (défaut de Docker Desktop récent), ce champ renvoie la
+#   taille COMPRESSÉE — 162 Mo mesurés là où docker images en affiche 758 pour
+#   la même image. Le critère 09 laisserait alors passer n'importe quoi.
+#   On lit donc la valeur que le cours fait lire : celle de docker images.
+taille_mo() {
+  docker images --format '{{.Size}}' "$1" 2>/dev/null | head -1 | awk '
+    /GB$/ { sub(/GB/,""); printf "%d", $0 * 1000; exit }
+    /MB$/ { sub(/MB/,""); printf "%d", $0;        exit }
+    /kB$/ { sub(/kB/,""); printf "%d", $0 / 1000; exit }
+    { printf "0" }'
+}
+
 # Un fichier a-t-il encore ses trous ?
 troue() { grep -q '___' "$1" 2>/dev/null; }
 
@@ -159,10 +174,16 @@ mission() {
     ko "03 · /predict ne renvoie pas de prédiction — le modèle est-il dans l'image ?"
   fi
 
-  if grep -Eq '([0-9]{1,3}\.){3}[0-9]{1,3}' docker-compose.yml; then
-    ko "04 · docker-compose.yml contient une adresse IP : elle changera à la prochaine recréation"
+  # 0.0.0.0 et 127.0.0.1 ne désignent aucun service : le premier dit « écoute
+  # sur toutes les interfaces » (le --host de mlflow), le second la boucle
+  # locale. Les compter ferait échouer une solution juste.
+  local ips
+  ips="$(grep -oE '([0-9]{1,3}\.){3}[0-9]{1,3}' docker-compose.yml 2>/dev/null \
+         | grep -vxE '0\.0\.0\.0|127\.0\.0\.1' | sort -u | tr '\n' ' ')"
+  if [ -n "${ips// /}" ]; then
+    ko "04 · adresse IP en dur dans docker-compose.yml ($ips) : elle changera à la prochaine recréation"
   else
-    ok "04 · aucune adresse IP en dur : les services se joignent par leur nom"
+    ok "04 · aucune adresse de service en dur : ils se joignent par leur nom"
   fi
 
   if docker volume ls --format '{{.Name}}' 2>/dev/null | grep -q .; then
@@ -197,14 +218,15 @@ mission() {
     else
       ok "08 · aucun secret repéré dans l'historique de l'image"
     fi
-    local octets; octets="$(docker image inspect -f '{{.Size}}' "$image" 2>/dev/null)"
-    if [ -n "$octets" ]; then
-      local mo=$((octets / 1000000))
+    local mo; mo="$(taille_mo "$image")"
+    if [ -n "$mo" ] && [ "$mo" -gt 0 ] 2>/dev/null; then
       if [ "$mo" -lt 900 ]; then
         ok "09 · l'image pèse $mo Mo, sous le plafond de 900"
       else
         ko "09 · l'image pèse $mo Mo, au-dessus du plafond de 900 — repasse le TP 2"
       fi
+    else
+      ko "09 · taille de l'image illisible"
     fi
   else
     ko "08 et 09 · image du service api introuvable"
@@ -238,6 +260,16 @@ persistance() {
     docker exec "$c" psql -U dotika -d transactions -q -c 'drop table temoin;' >/dev/null 2>&1
   else
     ko "05 · le témoin a disparu : ce qui est monté n'est pas un volume nommé"
+  fi
+
+  # Le down/up a pu échouer partiellement — un port occupé sur la machine
+  # suffit. Le dire, plutôt que de laisser une pile à moitié debout.
+  local revenus; revenus="$(docker compose ps --status running --services 2>/dev/null | wc -l | tr -d ' ')"
+  if [ "$revenus" -lt 3 ]; then
+    printf '\n'
+    ko "la pile n'est pas complètement remontée : $revenus service(s) sur 3"
+    info "un port de ta machine est probablement déjà pris — voir ENONCE.md, « le port 5000 »"
+    info "relance à la main :  docker compose up -d"
   fi
 }
 
