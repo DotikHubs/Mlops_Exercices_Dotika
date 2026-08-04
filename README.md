@@ -13,9 +13,12 @@ référence à relire après. La chaîne CI du bloc 6, en particulier, ne
 s'exécute que sur votre dépôt à vous : les workflows livrés ici sont là pour
 être lus, pas pour tourner.
 
-À côté des dossiers de blocs, `missions/` — des exercices Docker courts et
-autonomes, sans rapport avec le détecteur de fraude. À faire avant le bloc 4,
-ou pour s'échauffer. Chacun porte son propre vérificateur.
+À côté des dossiers de blocs, `missions/` — des exercices courts, chacun avec
+son propre vérificateur. Les cinq `docker-*` sont autonomes et sans rapport
+avec le détecteur de fraude : à faire avant le bloc 4, ou pour s'échauffer.
+`k8s-00-la-panne` est d'une autre nature — il se joue **pendant** le bloc 6, sur
+le cluster que vous venez de monter, et c'est un exercice de diagnostic : on
+vous donne une panne, pas une marche à suivre.
 
 ### 1. What this is
 
@@ -30,9 +33,12 @@ reference to revisit afterwards. The block 6 CI pipeline, in particular, only
 runs on your own repository: the workflows shipped here are meant to be
 read, not run.
 
-Alongside the block folders, `missions/` — short, standalone Docker
-exercises, unrelated to the fraud detector. Work through them before block 4,
-or as a warm-up. Each one ships its own checker.
+Alongside the block folders, `missions/` — short exercises, each shipping its
+own checker. The five `docker-*` are standalone and unrelated to the fraud
+detector: work through them before block 4, or as a warm-up.
+`k8s-00-la-panne` is of a different kind — it is played **during** block 6, on
+the cluster you have just built, and it is a diagnosis exercise: you are
+handed an outage, not a procedure.
 
 ## 2. Démarrage
 

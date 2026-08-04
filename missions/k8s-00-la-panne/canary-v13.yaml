@@ -1,0 +1,52 @@
+# La v13 du détecteur, en canary.
+#
+# Ce manifeste est CELUI QUI A ÉTÉ DÉPLOYÉ. Il n'est pas à corriger à l'aveugle :
+# on l'applique, on regarde ce que le cluster en fait, et on répare ce qu'on a vu.
+#
+# L'étiquette app: fraud-api est la même que sur le déploiement stable — c'est
+# elle que l'aimant du Service attrape. Le canari entre donc dans le pool de
+# l'adresse stable dès qu'il est prêt, et seulement à ce moment-là.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fraud-api-canary
+  labels:
+    app: fraud-api
+    track: canary
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: fraud-api
+      track: canary
+  template:
+    metadata:
+      labels:
+        app: fraud-api
+        track: canary
+    spec:
+      containers:
+        - name: api
+          image: fraud-api:0.13
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 10
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
