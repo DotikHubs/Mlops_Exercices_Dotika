@@ -11,6 +11,12 @@ data/creditcard.csv
 bloc-*/data/
 bloc-*/models/
 bloc-*/.venv/
+# bloc1_2/ n'a pas de tiret : le glob bloc-*/ ci-dessus ne l'attrape pas, et un
+# git add -A y ferait entrer les 151 Mo de creditcard.csv (GitHub refuse au-dela
+# de 100 Mo). Ces trois lignes ne sont donc pas redondantes.
+bloc1_2/data/
+bloc1_2/models/
+bloc1_2/.venv/
 *.pkl
 *.joblib
 __pycache__/

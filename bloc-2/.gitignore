@@ -1,8 +1,0 @@
-/data/
-/models/
-*.pkl
-*.joblib
-.venv/
-__pycache__/
-mlruns/
-reports/

@@ -267,10 +267,9 @@ CI fixture model written: 32 features
 ```
 Neuf lignes de `RuntimeWarning` (`divide by zero encountered in matmul`,
 `overflow encountered in matmul`, `invalid value encountered in matmul`,
-`_linear_loss.py`) précèdent ce message. Comme documenté dans
-`bloc-2/README.md` : un artefact des wheels numpy 2.1.x sur Apple Silicon
-(Accelerate), sans effet sur le résultat, absent sur Ubuntu/WSL2 — rien à
-corriger.
+`_linear_loss.py`) précèdent ce message. C'est un artefact des wheels
+numpy 2.1.x sur Apple Silicon (Accelerate), sans effet sur le résultat,
+absent sur Ubuntu/WSL2 — rien à corriger.
 
 ```
 pytest -q
@@ -344,10 +343,9 @@ CI fixture model written: 32 features
 ```
 Nine lines of `RuntimeWarning` (`divide by zero encountered in matmul`,
 `overflow encountered in matmul`, `invalid value encountered in matmul`,
-`_linear_loss.py`) precede this message. As documented in
-`bloc-2/README.md`: an artifact of the numpy 2.1.x wheels on Apple Silicon
-(Accelerate), with no effect on the result, absent on Ubuntu/WSL2 —
-nothing to fix.
+`_linear_loss.py`) precede this message. This is an artifact of the
+numpy 2.1.x wheels on Apple Silicon (Accelerate), with no effect on the
+result, absent on Ubuntu/WSL2 — nothing to fix.
 
 ```
 pytest -q

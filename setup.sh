@@ -7,7 +7,7 @@ ROOT="$(cd "$(dirname "$0")" && pwd)"
 
 BLOC="${1:-}"
 if [[ -z "$BLOC" || ! -d "$ROOT/$BLOC" ]]; then
-  echo "usage: ./setup.sh <bloc-1|bloc-2|...|bloc-8|bloc-bonus>" >&2
+  echo "usage: ./setup.sh <bloc1_2|bloc-3|...|bloc-8|bloc-bonus>" >&2
   exit 1
 fi
 
@@ -45,6 +45,11 @@ fi
 if [[ -f src/train/train.py ]]; then
   echo "== model =="
   python -m src.train.train
+elif [[ -f train.py ]]; then
+  # bloc1_2 keeps train.py at the block's root rather than under src/train/:
+  # it is the shortest form of the thread project, before the package layout.
+  echo "== model =="
+  python train.py
 fi
 
 echo

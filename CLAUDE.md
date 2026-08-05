@@ -39,7 +39,7 @@ casse toutes, en silence.
 
 ## Deux natures de contenu, à ne pas confondre
 
-| | `bloc-1/` … `bloc-8/`, `bloc-bonus/` | `missions/` |
+| | `bloc1_2/`, `bloc-3/` … `bloc-8/`, `bloc-bonus/` | `missions/` |
 |---|---|---|
 | Ce que c'est | l'état **final** du fil rouge à la fin du bloc | des exercices autonomes, sans lien avec la fraude |
 | Le code | complet, qui tourne | **à trous** (`TODO` dans les `Dockerfile`) |

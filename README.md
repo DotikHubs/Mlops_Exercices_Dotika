@@ -39,11 +39,11 @@ or as a warm-up. Each one ships its own checker.
 ```bash
 git clone <url-de-ce-depot>
 cd Mlops_Exercices_Dotika
-./setup.sh bloc-2
-source bloc-2/.venv/bin/activate
+./setup.sh bloc1_2
+source bloc1_2/.venv/bin/activate
 ```
 
-Puis ouvrez `bloc-2/README.md` : c'est lui qui prend le relais, dossier par
+Puis ouvrez `bloc1_2/README.md` : c'est lui qui prend le relais, dossier par
 dossier. Chaque `bloc-N/README.md` dit ce que ce bloc-là ajoute, comment le
 lancer en détail (au-delà de `setup.sh`), ce qu'on doit voir à l'écran une
 fois lancé, et où en est le `README.md` du projet `fraud-detection` à ce
@@ -54,11 +54,11 @@ stade. Le README racine ne couvre que le dépôt dans son ensemble.
 ```bash
 git clone <this-repo-url>
 cd Mlops_Exercices_Dotika
-./setup.sh bloc-2
-source bloc-2/.venv/bin/activate
+./setup.sh bloc1_2
+source bloc1_2/.venv/bin/activate
 ```
 
-Then open `bloc-2/README.md`: it takes over from here, folder by folder.
+Then open `bloc1_2/README.md`: it takes over from here, folder by folder.
 Each `bloc-N/README.md` states what that block adds, how to run it in detail
 (beyond `setup.sh`), what you should see on screen once it's running, and
 where the `fraud-detection` project's own `README.md` stands at that point.
@@ -75,7 +75,7 @@ une erreur de votre part.
 Le code du cours lit `data/creditcard.csv`. `setup.sh` y dépose l'échantillon
 sous ce nom-là — le code n'est pas modifié. Pour retrouver les chiffres du
 cours, remplacez ce fichier par le vrai dataset avant de lancer
-l'entraînement : `cp ~/creditcard.csv bloc-2/data/creditcard.csv`. `setup.sh`
+l'entraînement : `cp ~/creditcard.csv bloc1_2/data/creditcard.csv`. `setup.sh`
 n'écrase jamais un fichier déjà présent.
 
 ### 3. The data
@@ -89,7 +89,7 @@ part.
 The course code reads `data/creditcard.csv`. `setup.sh` drops the sample
 there under that exact name — the code is left unmodified. To reproduce the
 course's figures, replace that file with the real dataset before running
-training: `cp ~/creditcard.csv bloc-2/data/creditcard.csv`. `setup.sh` never
+training: `cp ~/creditcard.csv bloc1_2/data/creditcard.csv`. `setup.sh` never
 overwrites a file that's already there.
 
 ## 4. Ce qui a été vérifié
@@ -107,8 +107,7 @@ transactions :
 
 | Dossier | Vérifié à l'exécution |
 |---|---|
-| `bloc-1` | `./setup.sh bloc-1` ; tous les `.py` compilés, sortie propre |
-| `bloc-2` | Entraînement (PR-AUC 0,73 sur l'échantillon), `evaluate.py` (matrice de confusion, courbe précision-rappel), `tune_threshold.py` (seuil 0,985, coût 53 EUR), notebook validé par `nbformat` |
+| `bloc1_2` | `./setup.sh bloc1_2` ; entraînement sur l'échantillon (35 fraudes sur 20 000, rappel 0,57 sur 7 fraudes de test), API démarrée, les trois routes interrogées en `curl`, `/openapi.json` confirmant trois routes, un champ manquant renvoyant 422 |
 | `bloc-3` | API démarrée, les quatre guichets interrogés en `curl`, le videur testé sur trois entrées invalides (422 attendu), `/openapi.json` confirmant quatre routes ; `pytest` : 5 passed |
 | `bloc-4` | Image construite (`docker build`, 758 Mo), conteneur lancé, `/health` et `/predict` interrogés **depuis le conteneur** (résultat identique au bloc 3), utilisateur non-root confirmé, `docker compose up --build` : les trois services montés et interrogés |
 | `bloc-5` | Trois runs journalisés dans MLflow, modèle enregistré puis promu (`@production` → v2), cycle complet de l'API : registre joignable, serveur coupé (repli sur le fichier local), serveur relancé (retour au registre) ; `pytest` : 5 passed dans les trois configurations |
@@ -131,8 +130,7 @@ sample:
 
 | Folder | Verified by running it |
 |---|---|
-| `bloc-1` | `./setup.sh bloc-1`; every `.py` compiled, clean output |
-| `bloc-2` | Training (PR-AUC 0.73 on the sample), `evaluate.py` (confusion matrix, precision-recall curve), `tune_threshold.py` (threshold 0.985, cost 53 EUR), notebook validated by `nbformat` |
+| `bloc1_2` | `./setup.sh bloc1_2`; training on the sample (35 frauds out of 20,000, recall 0.57 over 7 test frauds), API started, all three routes called with `curl`, `/openapi.json` confirming three routes, a missing field returning 422 |
 | `bloc-3` | API started, all four endpoints called with `curl`, the bouncer tested on three invalid payloads (422 expected), `/openapi.json` confirming four routes; `pytest`: 5 passed |
 | `bloc-4` | Image built (`docker build`, 758 MB), container started, `/health` and `/predict` called **from the container** (same result as block 3), non-root user confirmed, `docker compose up --build`: all three services up and queried |
 | `bloc-5` | Three runs logged to MLflow, model registered then promoted (`@production` → v2), the API's full cycle: registry reachable, server stopped (falls back to the local file), server restarted (back to the registry); `pytest`: 5 passed in all three configurations |
@@ -155,13 +153,14 @@ course is the source of truth.
 ## 6. Prérequis
 
 - Python 3.11
-- Jupyter, pour ouvrir `bloc-2/notebooks/01_exploration.ipynb` — installé par
-  `./setup.sh bloc-2` (son `requirements.txt` le liste) ; une fois le venv
-  activé, `jupyter notebook` (ou `jupyter lab`) depuis `bloc-2/` l'ouvre.
-  À partir du bloc 4, `requirements.txt` se resserre aux dépendances de
-  l'image de production et `jupyter` en sort, comme `pytest`/`httpx` (voir
-  `bloc-4/README.md`, §1) : rien à installer pour ouvrir un notebook au-delà
-  du bloc 2, il n'y en a plus ensuite.
+- Jupyter, pour ouvrir `bloc-3/notebooks/01_exploration.ipynb` — installé par
+  `./setup.sh bloc-3` (son `requirements.txt` le liste) ; une fois le venv
+  activé, `jupyter notebook` (ou `jupyter lab`) depuis `bloc-3/` l'ouvre.
+  `bloc1_2` n'en a pas : son `requirements.txt` se limite à ce dont le modèle
+  et l'API ont besoin. À partir du bloc 4, `requirements.txt` se resserre aux
+  dépendances de l'image de production et `jupyter` en sort, comme
+  `pytest`/`httpx` (voir `bloc-4/README.md`, §1) : rien à installer pour
+  ouvrir un notebook au-delà du bloc 3, il n'y en a plus ensuite.
 - Docker (à partir du bloc 4)
 - kubectl et kind (bloc 7)
 - Une carte NVIDIA (bonus)
@@ -169,13 +168,14 @@ course is the source of truth.
 ### 6. Prerequisites
 
 - Python 3.11
-- Jupyter, to open `bloc-2/notebooks/01_exploration.ipynb` — installed by
-  `./setup.sh bloc-2` (its `requirements.txt` lists it); once the venv is
-  active, `jupyter notebook` (or `jupyter lab`) from `bloc-2/` opens it.
-  From block 4 onward, `requirements.txt` narrows down to the production
-  image's dependencies and `jupyter` drops out, like `pytest`/`httpx` (see
-  `bloc-4/README.md`, §1): nothing to install to open a notebook beyond
-  block 2, there isn't one after that.
+- Jupyter, to open `bloc-3/notebooks/01_exploration.ipynb` — installed by
+  `./setup.sh bloc-3` (its `requirements.txt` lists it); once the venv is
+  active, `jupyter notebook` (or `jupyter lab`) from `bloc-3/` opens it.
+  `bloc1_2` has none: its `requirements.txt` is limited to what the model and
+  the API need. From block 4 onward, `requirements.txt` narrows down to the
+  production image's dependencies and `jupyter` drops out, like
+  `pytest`/`httpx` (see `bloc-4/README.md`, §1): nothing to install to open a
+  notebook beyond block 3, there isn't one after that.
 - Docker (from block 4 onward)
 - kubectl and kind (block 7)
 - An NVIDIA card (bonus)
