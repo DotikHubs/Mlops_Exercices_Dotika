@@ -19,6 +19,13 @@ bloc1_2/models/
 bloc1_2/.venv/
 *.pkl
 *.joblib
+# ONE exception, and only one: mission 05's model (1.1 MB). The missions/
+# folder is meant to be cloned and played straight away - no setup.sh, no prior
+# training. Without this file the mission cannot even start: the API loads it at
+# boot, and the dataset that would retrain it is the 151 MB csv we exclude just
+# above. It is a training artefact fitted on the course's public dataset - no
+# personal data of any kind.
+!missions/docker-05-fraud-api/model.pkl
 __pycache__/
 .venv/
 mlruns/

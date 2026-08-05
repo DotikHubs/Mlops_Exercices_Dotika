@@ -1,0 +1,34 @@
+# Les dépendances de l'API. Premier livrable de la mission.
+#
+# Les voici telles que le projet te les donne — cinq lignes, aucune version :
+#
+#     pandas
+#     scikit-learn
+#     joblib
+#     fastapi
+#     uvicorn
+#
+# Ça marche aujourd'hui. Ça marche parce que pip est allé chercher la dernière
+# version de chacune ce matin. Reconstruis cette image dans six mois : pip ira
+# chercher les versions de ce jour-là, et tu n'auras aucun moyen de savoir ce
+# qui a changé entre les deux.
+#
+# ⚠ Le cas n'est pas théorique pour ce projet précis. Un modèle enregistré par
+#   joblib porte la version de scikit-learn qui l'a produit. Chargé par une
+#   autre, il avertit — et selon l'écart, il refuse.
+#
+# TODO : reprends les cinq lignes, chacune avec sa version EXACTE, au format
+#        bibliotheque==version.
+#
+#        Pour connaître les versions installées chez toi :
+#            pip freeze | grep -iE 'pandas|scikit-learn|joblib|fastapi|uvicorn'
+#        ou, si tu utilises uv :
+#            uv pip freeze | grep -iE 'pandas|scikit-learn|joblib|fastapi|uvicorn'
+#
+#        Ne les invente pas : ce sont celles qui ont entraîné ton modèle.
+
+___
+___
+___
+___
+___
